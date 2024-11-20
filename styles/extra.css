@@ -1,0 +1,239 @@
+
+.space-10{
+    padding-right: 5px;
+}
+.fasq-domain{
+    padding-top: 50px;
+    padding-bottom: 50px;
+}
+.checkbox-class {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px; 
+    padding-top: 30px;
+    padding-left: 20px;
+    padding-right: 20px;
+    margin-bottom: 20px;
+    padding-bottom: 30px;
+    border: 1px solid #cecece7a;
+}
+
+.fasq-domain .faq-s-cards{
+    padding-top: 40px;
+    padding-bottom: 40px;
+    padding-left: 15px;
+    padding-right: 10px;
+    border: 1px solid #cecece;
+    box-shadow: 0 1.5px 1.5px 0 rgba(0, 0, 0, .08);
+    margin-top: 20px;
+    height: 300px;
+
+}
+.fasq-domain .faq-s-cards h3{
+    padding-bottom: 10px;
+    font-size: 20px;
+    font-weight: 700;
+
+}
+.faq-s-cards p{
+    display: -webkit-box; 
+  -webkit-line-clamp: 4; 
+  -webkit-box-orient: vertical; 
+  overflow: hidden; 
+  text-overflow: ellipsis; 
+  line-height: 1.2em; 
+}
+
+.fasq-domain .form-check-input[type=checkbox] {
+    border-radius: 0px;
+}
+.fasq-domain .form-check-input{
+    --bs-form-check-bg: #fff;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    border: var(--bs-border-width) solid #000000;
+}
+ .fasq-domain .form-check label{
+  font-size: 20px;
+  color:#000;
+}
+.fasq-domain .form-check-input:checked {
+    background-color: #FC7700;
+    border-color: #FC7700;
+}
+
+.form-check {
+    display: flex;
+    align-items: center;
+}
+
+.form-check-input {
+    margin-right: 10px;
+}
+
+.form-check-label {
+    cursor: pointer;
+}
+
+
+.search-container-main{
+    padding-top: 25px;
+}
+.search-container {
+    position: relative;
+    width: 100%;
+    padding-bottom: 10px;
+    padding-top: 10px;
+}
+.search-container-main strong{
+    padding-left: 25px;
+}
+
+.search-input {
+    width: 100%;
+    padding: 10px 40px 10px 15px;
+    border: 2px solid #ccc;
+    border-radius: 25px;
+    outline: none;
+    transition: width 0.4s ease;
+    font-size: 16px;
+}
+
+.search-input:focus {
+    width: 100%;
+    border-color: #007BFF;
+}
+
+.search-button {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    color: #007BFF;
+    transition: color 0.3s ease;
+}
+
+.search-button:hover {
+    color: #0056b3;
+}
+
+
+.fasq-footer{
+    padding-top: 100px;
+    padding-bottom: 100px;
+    
+}
+.fasq-footer i{
+    font-size: 30px;
+    padding-bottom: 20px;
+}
+.fasq-footer h4{
+    font-size: 30px;
+    padding-bottom: 20px;
+}
+
+
+
+.fasq-footer ul li{
+    font-size: 20px;
+    padding-top: 5px;
+}
+.fasq-footer ul li a{
+    color: #000;
+    text-decoration: none;
+}
+
+.fasq-footer ul li a:hover{
+    color: #FC7700;
+}
+
+.faqs-ans {
+    padding-top: 200px;
+}
+.faqs-ans p{
+    text-align: center;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    font-size: 20px;
+}
+
+.p-text {
+    font-size: 20px;
+}
+
+.back-btn-faq{
+    padding-bottom: 50px;
+    align-items: center;
+    display: flex;
+}
+.back-btn-faq .btn{
+    background: #FC7700;
+}
+.back-btn-faq-enqury{
+    padding-bottom: 50px;
+    align-items: center;
+    justify-content: center;
+    display: flex;
+    
+}
+.back-btn-faq-enqury .btn{
+    margin-left: 20px;
+    margin-right: 20px;
+    border-radius: 0px;
+    background: #FC7700;
+    
+
+}
+.faqs-ans .loader-container{
+    padding-bottom: 50px;
+    align-items: center;
+    justify-content: center;
+    display: flex; 
+}
+
+.pagination-faq{
+    padding-top: 50px;
+    padding-bottom: 50px;
+    align-items: center;
+    justify-content: center;
+    display: flex; 
+}
+
+.list-tag{
+  
+    display: flex;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+   
+}
+.list-tag ul {
+    list-style: none;
+    padding-left: 2px;
+    margin-bottom: 1px;
+    margin-bottom: 5px;
+}
+
+.list-tag li {
+    display: inline;
+    margin-right: 5px; /* Adjust spacing as needed */
+    background-color: #FC7700;
+    color: #fff;
+    border-radius: 50px;
+    padding-left: 10px;
+    padding-right: 10px;
+    padding-top: 3px;
+    padding-bottom: 3px;
+    font-size: 15px;
+    cursor: pointer;
+}
+.list-tag i{
+    font-size: 13px;
+    
+}
+
+

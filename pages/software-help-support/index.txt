@@ -1,0 +1,275 @@
+import { useState, useEffect, useRef } from "react";
+import { BASEPATH } from "@/config";
+import Link from "next/link";
+import Head from "next/head";
+import FaqsList from '@/faqs-json/faqs.json';
+
+
+
+export default function Domainfaq(initialDataList) {
+
+
+    console.log("initialhelp", initialDataList);
+
+
+
+    const [isOpen, setIsOpen] = useState(false);
+    const [getData, setAllData] = useState(false);
+    const [defaultSelected, setDefaultSelected] = useState([]);
+    const [getChckBox, setChackBox] = useState([])
+    const [searchQuery, setSearchQuery] = useState("");
+    const [getCountPost, setCountPost] = useState();
+    const [selectCount, getSelectCount] = useState(false)
+    const [getOldCount, setOldCount] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [count, setCount] = useState(100);
+
+
+    // console.log("searchQuery" , searchQuery)
+
+
+    const toggleCollapse = () => {
+        setIsOpen(!isOpen);
+    };
+
+
+
+    useEffect(() => {
+        setAllData(initialDataList?.initialDataList);
+        const name = initialDataList?.initialDataList?.nodes[2]?.name;
+        const nodes = initialDataList?.initialDataList?.nodes[2]?.helpsupportfaqs?.nodes;
+        setDefaultSelected([{ name, nodes }]);
+
+    }, [count]);
+
+
+
+
+
+
+    const HandleChackBox = (e, item) => {
+        const isChecked = e?.target?.checked ?? false;
+        const name = item.name;
+        const nodes = item?.helpsupportfaqs?.nodes;
+
+
+        if (isChecked) {
+            setDefaultSelected((prev) => {
+                const filtered = prev.filter(item => item.name !== 'Default');
+                return [...filtered, { name, nodes }];
+            });
+            // setDefaultSelected((prev) => [...prev, { name, nodes }]);
+            getSelectCount(true)
+            setChackBox((prev) => [...prev, { name, nodes }])
+
+        } else {
+
+            setDefaultSelected((prev) => prev.filter((ele) => ele.name !== name));
+            setOldCount(true)
+            setChackBox((prev) => prev.filter((ele) => ele.name !== name));
+
+
+            if (getChckBox.length == 1) { setCount(prev => prev + 1) }
+        }
+    };
+
+    const handleSearchChange = (e) => {
+        setSearchQuery(e.target.value.toLowerCase());
+    };
+
+    // Filter FAQs based on search query
+    const filteredFAQs = defaultSelected?.flatMap((item) =>
+        item?.nodes?.filter((faq) => faq?.title?.toLowerCase().includes(searchQuery) || faq?.content?.toLowerCase().includes(searchQuery)
+        )
+    );
+
+
+
+    function RemoveCheckBox(item) {
+        HandleChackBox(undefined, item)
+
+    }
+
+
+    const [isExpanded, setIsExpanded] = useState(false);
+
+    const toggleExpand = () => {
+        setIsExpanded(!isExpanded);
+    };
+    return (
+        <>
+            <Head>
+                <title>Vehicle Tracking Help And Support</title>
+                <meta name="description" content="Find answers to common questions about vehicle tracking software, including its features, benefits, installation process, pricing, and more. Learn how this powerful tool can help you manage fleets, enhance security, and optimize operations effectively." />
+                <link
+                    rel="canonical"
+                    href="https://www.vehicletracking.qa/software-help-support/"
+                />
+            </Head>
+
+            <div
+                className="section banner-section"
+                id="innerpagesbanner"
+                style={{
+                    background: `url(/images/parallaximg2.webp) no-repeat left -100px`,
+                    backgroundSize: `cover`,
+                }}
+            >
+                <div className="container">
+                    <div className="row">
+                        <div className="col-lg-12">
+                            <h1 className="text-center">
+                            Software Help And Support
+                            </h1>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div className="fasq-domain">
+                <div className="container">
+                    <h2>Find Answers to Your Questions</h2>
+                    <p className="p-text">
+                        Find answers to the most frequently asked questions related to the
+                        vehicle tracking system below. You can search for specific questions
+                        or browse by category.
+                    </p>
+                    <button
+                        className="btn btn-primary mb-3"
+                        onClick={toggleCollapse}
+                        aria-expanded={isOpen}
+                        aria-controls="collapseContent"
+                    >
+                        {isOpen ? (
+                            <i className="fas fa-chevron-up"></i>
+                        ) : (
+                            <i className="fas fa-chevron-down"></i>
+                        )}{" "}
+                        Filter
+                    </button>
+                    <div
+                        className={`collapse ${isOpen ? "show" : ""}`}
+                        id="collapseContent"
+                    >
+
+                        <div className="checkbox-class">
+                            {getData?.nodes
+                                ?.filter((item) => item.name !== 'Default') // Remove the specific item
+                                .map((item, index) => (
+                                    <div className="form-check" key={index}>
+                                        <input
+                                            className="form-check-input"
+                                            type="checkbox"
+                                            value={item.name}
+                                            checked={defaultSelected.find((ele) => ele.name === item.name) !== undefined}
+                                            id={item.name}
+                                            onChange={(e) => HandleChackBox(e, item)}
+                                        />
+                                        <label className="form-check-label" htmlFor={item.name}>
+                                            {item.name}
+                                        </label>
+                                    </div>
+                                ))}
+                        </div>
+
+                    </div>
+                </div>
+                <div className="search-container-main">
+                    <div className="container">
+                        <div className="list-tag">
+
+                            {getChckBox.map((item) => (
+                                <>
+                                    <ul>
+                                        <li onClick={() => RemoveCheckBox(item)}>{item.name} <i className="fa fa-times" aria-hidden="true"></i></li>
+                                    </ul>
+
+                                </>
+
+                            ))}
+
+                        </div>
+                        <div className="search-container">
+                            <input
+                                type="text"
+                                className="search-input"
+                                placeholder="Search..."
+                                value={searchQuery}
+                                onChange={handleSearchChange}
+                            />
+                            <button className="search-button">🔍</button>
+                        </div>
+
+                     
+
+                        <strong>{filteredFAQs.length} Result Found</strong>
+
+
+
+                    </div>
+                </div>
+
+                <div className="container mt-5">
+                    <div className="row">
+
+                        {[...filteredFAQs].reverse().map((faq) => (
+                            <div className="col-lg-4" key={faq.slug}>
+                                <div className="faq-s-cards">
+                                    <h3>{faq.title}</h3>
+                                    <div dangerouslySetInnerHTML={{ __html: faq.content }}></div>
+                                    <Link href={`/software-help-support/${faq.slug}`}>
+                                        read more
+                                    </Link>
+                                </div>
+                            </div>
+                        ))}
+                     
+                    </div>
+                </div>
+
+
+            </div>
+
+            
+        </>
+    );
+}
+
+
+
+
+export async function getStaticProps() {
+    const response = await fetch(`${BASEPATH}graphql`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            query: `
+      query NewQuery {
+        helpsupportCats(first: 500) {
+          nodes {
+            count
+            name
+            helpsupportfaqs(first: 500){
+                      nodes {
+                        title
+                        slug
+                        uri
+                        content
+                      }
+             }
+          }
+        }
+      }
+      `,
+        }),
+    });
+
+    const data = await response.json();
+
+    return {
+        props: {
+            initialDataList: data?.data?.helpsupportCats || {},
+        },
+        revalidate: 60, // Revalidate every 60 seconds
+    };
+}

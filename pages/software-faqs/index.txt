@@ -1,0 +1,422 @@
+import { useState, useEffect, useRef } from "react";
+import { BASEPATH } from "@/config";
+import Link from "next/link";
+import Head from "next/head";
+import FaqsList from '@/faqs-json/faqs.json';
+
+
+
+export default function Domainfaq(initialDataList) {
+  
+
+  console.log("initialDataList" ,initialDataList);
+  console.log("FaqsList" , FaqsList)
+  
+
+  const [isOpen, setIsOpen] = useState(false);
+  const [getData, setAllData] = useState(false);
+  const [defaultSelected, setDefaultSelected] = useState([]);
+  const [getChckBox, setChackBox] = useState([])
+  const [searchQuery, setSearchQuery] = useState("");
+  const [getCountPost, setCountPost] = useState();
+  const [selectCount, getSelectCount] = useState(false)
+  const [getOldCount, setOldCount] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [count, setCount] = useState(100);
+
+
+  // console.log("searchQuery" , searchQuery)
+ 
+
+  const toggleCollapse = () => {
+    setIsOpen(!isOpen);
+  };
+
+
+
+  useEffect(() => {
+      setAllData(FaqsList);
+      const name = FaqsList?.nodes[8]?.name;
+      const nodes =  FaqsList?.nodes[8]?.chatbotfaqs?.nodes;
+      setDefaultSelected([{ name, nodes }]);
+      
+  }, [count]);
+
+
+
+  // useEffect(() => {
+  //   setLoading(true);
+  //   fetch(`${BASEPATH}graphql`, {
+  //     method: "POST",
+  //     headers: { "Content-Type": "application/json" },
+  //     body: JSON.stringify({
+  //       query: `
+  //                query NewQuery {
+  //                     totalFaqCount
+  //                   }
+  //             `,
+  //     }),
+  //   })
+  //     .then((response) => response.json())
+  //     .then((data) => {
+  //        setCountPost(data?.data?.totalFaqCount)
+  //     })
+  //     .catch((error) => {
+  //       console.error("Error fetching data:", error);
+  //     });
+  // }, [count]);
+
+
+
+  const HandleChackBox = (e, item) => {
+    const isChecked = e?.target?.checked ?? false;
+    const name = item.name;
+    const nodes = item?.chatbotfaqs?.nodes;
+
+
+    if (isChecked) {
+      setDefaultSelected((prev) => {
+        const filtered = prev.filter(item => item.name !== 'Default');
+        return [...filtered, { name, nodes }];
+    });
+      // setDefaultSelected((prev) => [...prev, { name, nodes }]);
+      getSelectCount(true)
+      setChackBox((prev) => [...prev, { name , nodes }])
+
+    } else {
+    
+      setDefaultSelected((prev) => prev.filter((ele) => ele.name !== name));
+      setOldCount(true)
+      setChackBox((prev) => prev.filter((ele) => ele.name !== name));
+
+
+        if(getChckBox.length == 1 )
+          { setCount(prev=>prev+1)}
+    }
+  };
+
+  const handleSearchChange = (e) => {
+    setSearchQuery(e.target.value.toLowerCase());
+  };
+
+  // Filter FAQs based on search query
+  const filteredFAQs = defaultSelected.flatMap((item) =>
+    item.nodes.filter((faq) =>faq.title.toLowerCase().includes(searchQuery) || faq.content.toLowerCase().includes(searchQuery)
+    )
+  );
+
+   
+
+  function RemoveCheckBox(item) {
+    HandleChackBox(undefined, item)
+
+  }
+
+
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  const toggleExpand = () => {
+    setIsExpanded(!isExpanded);
+  };
+  return (
+    <>
+      <Head>
+        <title>Vehicle Tracking Software Frequently Asked Questions FAQs</title>
+        <meta name="description" content="Find answers to common questions about vehicle tracking software, including its features, benefits, installation process, pricing, and more. Learn how this powerful tool can help you manage fleets, enhance security, and optimize operations effectively." />
+        <link
+          rel="canonical"
+          href="https://www.vehicletracking.qa/software-faqs/"
+        />
+      </Head>
+
+      <div
+        className="section banner-section"
+        id="innerpagesbanner"
+        style={{
+          background: `url(/images/parallaximg2.webp) no-repeat left -100px`,
+          backgroundSize: `cover`,
+        }}
+      >
+        <div className="container">
+          <div className="row">
+            <div className="col-lg-12">
+              <h1 className="text-center">
+              Frequently Asked Questions
+              </h1>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="fasq-domain">
+        <div className="container">
+          <h2>Find Answers to Your Questions</h2>
+          <p className="p-text">
+            Find answers to the most frequently asked questions related to the
+            vehicle tracking system below. You can search for specific questions
+            or browse by category.
+          </p>
+          <button
+            className="btn btn-primary mb-3"
+            onClick={toggleCollapse}
+            aria-expanded={isOpen}
+            aria-controls="collapseContent"
+          >
+            {isOpen ? (
+              <i className="fas fa-chevron-up"></i>
+            ) : (
+              <i className="fas fa-chevron-down"></i>
+            )}{" "}
+            Filter
+          </button>
+          <div
+            className={`collapse ${isOpen ? "show" : ""}`}
+            id="collapseContent"
+          >
+           
+            <div className="checkbox-class">
+              {getData?.nodes
+                ?.filter((item) => item.name !== 'Default') // Remove the specific item
+                .map((item, index) => (
+                  <div className="form-check" key={index}>
+                    <input
+                      className="form-check-input"
+                      type="checkbox"
+                      value={item.name}
+                      checked={defaultSelected.find((ele) => ele.name === item.name) !== undefined}
+                      id={item.name}
+                      onChange={(e) => HandleChackBox(e, item)}
+                    />
+                    <label className="form-check-label" htmlFor={item.name}>
+                      {item.name}
+                    </label>
+                  </div>
+                ))}
+            </div>
+           
+          </div>
+        </div>
+        <div className="search-container-main">
+          <div className="container">
+            <div className="list-tag">
+
+              {getChckBox.map((item) => (
+                <>
+                  <ul>
+                    <li onClick={() => RemoveCheckBox(item)}>{item.name} <i className="fa fa-times" aria-hidden="true"></i></li>
+                  </ul>
+
+                </>
+
+              ))}
+
+            </div>
+            <div className="search-container">
+              <input
+                type="text"
+                className="search-input"
+                placeholder="Search..."
+                value={searchQuery}
+                onChange={handleSearchChange}
+              />
+              <button className="search-button">🔍</button>
+            </div>
+
+            {/* {filteredFAQs.length !== 100 ? (
+              <strong>{filteredFAQs.length} Result Found</strong>
+            ) : (
+              <strong>{getCountPost} Result Found</strong>
+            )} */}
+
+                <strong>{filteredFAQs.length} Result Found</strong>
+                
+           
+
+          </div>
+        </div>
+
+        <div className="container mt-5">
+          <div className="row">
+
+            {[...filteredFAQs].reverse().map((faq) => (
+              <div className="col-lg-4" key={faq.slug}>
+                <div className="faq-s-cards">
+                  <h3>{faq.title}</h3>
+                  <div dangerouslySetInnerHTML={{ __html: faq.content }}></div>
+                  <Link href={`/software-faqs/${faq.slug}`}>
+                    read more
+                  </Link>
+                </div>
+              </div>
+            ))}
+            {/* <div className="pagination-faq">
+                <button className='btn btn-primary btn-rounded' onClick={()=> setCount(prev=>prev+5)} >Load More</button>
+             </div> */}
+          </div>
+        </div>
+
+
+      </div>
+
+      <div className="fasq-footer">
+        <div className="container">
+          <div className="row">
+            <div className="col-lg-4">
+              <div className="footer-section">
+                <i className="fa fa-arrow-right" aria-hidden="true"></i>
+                <h4>Get started</h4>
+                <ul>
+                  <li>
+                    <Link href="https://webapps.vehicletracking.qa/Register">
+                      New user Ragistration
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="https://webapps.vehicletracking.qa/">
+                      Existing user login
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="https://www.vehicletracking.qa/demo/">
+                      Get free demo
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="https://www.vehicletracking.qa/vehicle-tracking-system-price/">
+                      Get free quote
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/support/">Support</Link>
+                  </li>
+
+                  <li>
+                    <Link href="/roi/">Roi</Link>
+                  </li>
+                  <li>
+                    <Link href="/add-on/">Addon Feature</Link>
+                  </li>
+                  <li>
+                    <Link href="/vehicle-tracking-software-feature/">
+                      Vehicle Tracking Software Features
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/privacy-policy">Privacy Policy</Link>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="col-lg-4">
+              <div className="footer-section">
+                <i className="fa fa-address-card" aria-hidden="true"></i>
+                <h4>Our Products</h4>
+                <ul>
+                  <li>
+                    <Link href="/car-rental-software/">
+                      Car Rental Software
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/school-transportation-software/">
+                      School Transportation Software
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/corporate-transportation/">
+                      Corporate Transportation
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/fleet-management-software-in-qatar/">
+                      Fleet Management Software in Qatar
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/waste-management-software/">
+                      Waste Management Software
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="https://www.fleetmanagement.ae/delivery-dispatch-management/">
+                      Delivery Dispatch Management
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/in-vehicle-monitoring-system/">
+                      In-Vehicle Monitoring System
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="col-lg-4">
+              <div className="footer-section">
+                <i className="fa fa-mobile" aria-hidden="true"></i>
+                <h4>Our Apps</h4>
+                <ul>
+                  <li>
+                    <Link href="/vehicle-tracking-transport-manager-app/">
+                      Vehicle Tracking Manager App
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/vehicle-tracking-driver-app/">
+                      Vehicle Tracking Driver App
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/vehicle-tracking-customer-app/">
+                      Vehicle Tracking Customer App
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+
+
+
+export async function getStaticProps() {
+  const response = await fetch(`${BASEPATH}graphql`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      query: `
+        query NewQuery {
+          chatbotfaqCats(first: 500) {
+            nodes {
+              count
+              name
+              chatbotfaqs(first: 500) {
+                nodes {
+                  title
+                  slug
+                  uri
+                  content
+                }
+              }
+            }
+          }
+        }
+      `,
+    }),
+  });
+
+  const data = await response.json();
+
+  return {
+    props: {
+      initialDataList: data?.data?.chatbotfaqCats || {},
+    },
+    revalidate: 60, // Revalidate every 60 seconds
+  };
+}

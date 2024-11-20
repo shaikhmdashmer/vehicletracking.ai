@@ -1,0 +1,142 @@
+import { useState, useEffect } from "react";
+import { BASEPATH } from "@/config";
+import Link from "next/link";
+import Head from "next/head";
+import ArrowRightIcon from '@/components/icons/ArrowRightIcon'
+import { useRouter } from "next/router";
+
+export default function FAQS({faqsPage}) {
+    console.log("faqsPage" ,faqsPage)
+    const router = useRouter();
+    const getSlug = router.query.faqs
+    // const [faqsPage, setFaqsPage] = useState(null);
+    const [loading, setLoading] = useState(true);
+
+    // useEffect(() => {
+    //     const fetchFaqsPage = async () => {
+    //         const response = await fetch(`${BASEPATH}graphql`, {
+    //             method: 'POST',
+    //             headers: { 'Content-Type': 'application/json' },
+    //             body: JSON.stringify({
+    //                 query: `
+    //         query NewQuery {
+    //           chatbotfaq(id: "${getSlug}", idType: SLUG) {
+    //             title
+    //             content
+    //             slug
+    //             seo {
+    //               metaDesc
+    //               title
+    //             }
+    //           }
+    //         }
+    //       `
+    //             })
+    //         });
+
+    //         const result = await response.json();
+    //         setFaqsPage(result?.data);
+
+    //         setLoading(false);
+    //     };
+
+    //     fetchFaqsPage();
+    // }, []);
+
+    
+
+
+    return (
+        <>
+            <Head>
+                <title>{faqsPage?.data?.chatbotfaq?.seo?.title}</title>
+                <meta name="description" content={`${faqsPage?.data?.chatbotfaq?.seo?.metaDesc}`} />
+                <link rel="canonical" href={`https://www.vehicletracking.qa/software-faqs/${faqsPage?.data?.chatbotfaq?.slug}`} />
+            </Head>
+
+            <div className="faqs-ans">
+                <div className="container">
+                <div className="back-btn-faq">
+                        <Link href='/software-faqs/' className='btn btn-primary btn-rounded'>
+                            <i class="fa fa-arrow-left" aria-hidden="true"></i>{" "} Back
+                        </Link>
+                    </div>
+
+                      <h1 className="text-center">{faqsPage?.data?.chatbotfaq?.title}</h1>
+                      <div dangerouslySetInnerHTML={{ __html: `${faqsPage?.data?.chatbotfaq?.content}` }}></div>
+                        
+                    
+
+                    {/* <div className="back-btn-faq-enqury">
+                        <Link href='https://www.vehicletracking.qa/vehicle-tracking-system-price/?utm_source=vt_faqs&utm_medium=get_free_cost_btn&utm_campaign=Lead_gen' className='btn btn-primary btn-rounded'>
+                              Get Free Cost
+                        </Link>
+                       
+                        <Link href='/contact-us/?utm_source=vt_faqs&utm_medium=contactus_btn&utm_campaign=Lead_gen/' className='btn btn-primary btn-rounded'>
+                              Contact us
+                        </Link>
+                    
+                    </div> */}
+                </div>
+            </div>
+        </>
+    );
+}
+
+export async function getStaticPaths() {
+    const pagesres = await fetch(`${BASEPATH}graphql`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            query: `
+            query PagesDataQuery {
+                chatbotfaqs(first: 200) {
+                  nodes {
+                    slug
+                  }
+                }
+              }
+            `
+        })
+    });
+
+    const pagesdata = await pagesres.json();
+
+    const paths = pagesdata.data.chatbotfaqs.nodes.map((page) => ({
+        params: { faqs: page.slug },
+    }));
+    
+    return { paths: [...paths], fallback: 'blocking' };
+}
+
+export async function getStaticProps({ params }) {
+    
+    const pagesres = await fetch(`${BASEPATH}graphql`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            query: `
+             query NewQuery {
+              chatbotfaq(id: "${params.faqs}", idType: SLUG) {
+                title
+                content
+                slug
+                seo {
+                  metaDesc
+                  title
+                }
+              }
+            }
+            `
+        })
+    });
+    const faqsPage = await pagesres.json();
+
+    return {
+        props: {
+            faqsPage,
+            isSingleDetailedPage: true
+        },
+        revalidate: 10,
+    }
+}
